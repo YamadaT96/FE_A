@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>基本情報処理 科目A対策ドリル</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<!-- トップ画面 -->
+<div class="container" id="top-screen">
+    <h1>基本情報処理 科目A対策ドリル</h1>
+
+    <div class="dashboard" id="main-dashboard">
+        <div class="dash-item">
+            <span class="dash-label">全体の正答率</span>
+            <span class="dash-val" id="dash-rate">--%</span>
+        </div>
+        <div class="dash-item">
+            <span class="dash-label">要復習（長期記憶）</span>
+            <span class="dash-val dash-val-danger" id="dash-wrong">--問</span>
+        </div>
+        <div class="dash-item">
+            <span class="dash-label">正答数 / 全問題</span>
+            <span class="dash-val" id="dash-progress">--/--</span>
+        </div>
+    </div>
+
+    <div class="category-selection">
+        <label class="select-all">
+            <input type="checkbox" id="chk-all" onchange="toggleAllCategories(this)">
+            <span>すべての項目を選択 / 解除</span>
+        </label>
+
+        <div id="category-list">
+            <div class="loading-text">読み込み中...</div>
+        </div>
+    </div>
+
+    <div class="menu-group">
+        <select id="q-limit" class="limit-select">
+            <option value="10">10問出題</option>
+            <option value="30" selected>30問出題</option>
+            <option value="50">50問出題</option>
+            <option value="100">100問出題</option>
+            <option value="9999">条件に合う全問</option>
+        </select>
+    </div>
+
+    <div class="menu-group mode-grid">
+        <button class="mode-btn btn-random" onclick="startQuiz('random')">ランダム出題</button>
+        <button class="mode-btn btn-unmastered" onclick="startQuiz('unmastered')">未正解・未出題</button>
+        <button class="mode-btn btn-review" onclick="startQuiz('review')">間違えた問題</button>
+        <button class="mode-btn btn-red" onclick="startQuiz('check_red')">赤チェック</button>
+        <button class="mode-btn btn-green" onclick="startQuiz('check_green')">緑チェック</button>
+        <button class="mode-btn btn-blue" onclick="startQuiz('check_blue')">青チェック</button>
+    </div>
+
+    <div class="reset-container">
+        <button class="btn-reset" onclick="resetSelected()">選択した項目の学習記録をリセット</button>
+    </div>
+</div>
+
+<!-- クイズ画面 -->
+<div class="container hidden" id="quiz-screen">
+    <div class="header-controls">
+        <button class="btn-back" onclick="returnToTop()">トップへ戻る</button>
+        <div id="timer-display" class="timer-normal hidden">TIME: 5</div>
+        <div id="realtime-score" class="score-display hidden"></div>
+    </div>
+
+    <div class="question-box">
+        <div id="q-text"></div>
+        <div class="check-group">
+            <label class="check-label">
+                <input type="checkbox" id="chk-red" onchange="toggleCheck('red')">
+                <span class="color-dot dot-red"></span>要復習
+            </label>
+            <label class="check-label">
+                <input type="checkbox" id="chk-green" onchange="toggleCheck('green')">
+                <span class="color-dot dot-green"></span>確認用
+            </label>
+            <label class="check-label">
+                <input type="checkbox" id="chk-blue" onchange="toggleCheck('blue')">
+                <span class="color-dot dot-blue"></span>その他
+            </label>
+            <label class="check-label remove-review-label">
+                <input type="checkbox" id="chk-remove-review">
+                復習から除外
+            </label>
+        </div>
+    </div>
+
+    <div class="options-grid" id="options-area"></div>
+
+    <div id="result-area">
+        <h3 id="result-title"></h3>
+        <div id="explanation-text"></div>
+    </div>
+
+    <div class="next-btn-container">
+        <button id="next-btn" onclick="nextQuestion()">次の問題へ</button>
+    </div>
+</div>
+
+<!-- 終了画面 -->
+<div class="container hidden" id="end-screen">
+    <h2>結果発表</h2>
+    <div class="result-summary" id="result-summary"></div>
+    <div class="action-btns">
+        <button id="retry-wrong-btn" class="btn-red hidden" onclick="startReview()">間違えた問題をすぐ復習</button>
+        <button class="btn-random" onclick="returnToTop()">トップ画面に戻る</button>
+    </div>
+</div>
+
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
